@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/v1/:path*",
-      "destination": "https://substituir-pelo-servico.onrender.com/api/v1/:path*"
+      "destination": "https://connectnet-api-t6so.onrender.com/api/v1/:path*"
     }
   ],
   "headers": [
