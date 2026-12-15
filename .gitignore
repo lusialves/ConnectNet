@@ -14,3 +14,18 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+# Protecao dos arquivos locais
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.vercel/
+coverage/
+test-results/
+playwright-report/
+*.zip
+*.rar
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: connectnet-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/v1/saude
+    envVars:
+      - key: NODE_VERSION
+        value: "22.16.0"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DB_MODE
+        value: mysql
+      - key: DB_EXISTING
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        sync: false
+      - key: DB_INIT
+        sync: false
+      - key: SEED_PASSWORD
+        sync: false
+      - key: UI_ORIGIN
+        sync: false

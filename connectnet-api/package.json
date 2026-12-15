@@ -1,0 +1,28 @@
+{
+  "dependencies": {
+    "express": "5.2.1",
+    "mysql2": "3.24.5"
+  },
+  "name": "connectnet-api",
+  "version": "5.0.0",
+  "private": true,
+  "description": "ConnectNet - API REST e integração UI da Entrega 5",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "test": "node --test tests/api.test.cjs",
+    "db:setup": "node backend/scripts/setup-db.js",
+    "test:ui": "node tests/ui.test.cjs",
+    "test:mysql": "node tests/run-mysql.cjs",
+    "test:ui:mysql": "node tests/run-mysql.cjs --ui",
+    "test:proxy": "node tests/ui.test.cjs --proxy",
+    "test:integration": "node --test tests/proxy.test.cjs",
+    "test:mysql:api": "node tests/run-mysql.cjs --api"
+  },
+  "devDependencies": {
+    "playwright": "1.64.0"
+  }
+}

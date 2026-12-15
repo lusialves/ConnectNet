@@ -1,0 +1,25 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Logs e resultados temporários
+*.log
+coverage/
+test-results/
+playwright-report/
+
+# Configurações de publicação
+.vercel/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Arquivos compactados
+*.zip
+*.rar
