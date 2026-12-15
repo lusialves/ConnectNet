@@ -1,4 +1,4 @@
-# ConnectNet - Sistema de Gerenciamento de Provedor de Internet | Entrega 04
+# ConnectNet - Sistema de Gerenciamento de Provedor de Internet | Entrega 05
 
 O **ConnectNet** é uma plataforma web de gerenciamento desenvolvida para atender às demandas operacionais de Provedores de Serviços de Internet (ISPs) de pequeno e médio porte. O projeto visa substituir processos manuais e planilhas descentralizadas por um sistema integrado para administrar clientes, planos, faturas e chamados de suporte.
 ---
@@ -16,11 +16,12 @@ O **ConnectNet** é uma plataforma web de gerenciamento desenvolvida para atende
 
 ## Arquitetura e Tecnologias
 
-O sistema utiliza uma arquitetura Cliente-Servidor, com frontend e backend organizados em pastas separadas. Na execução local, o Express serve a interface e a API no mesmo endereço.
+O sistema utiliza uma arquitetura Cliente-Servidor, com frontend e backend organizados em pastas separadas. Na execução local, o Express serve a interface e a API no mesmo endereço. Para a Entrega 05, a interface e a API foram organizadas em projetos independentes para publicação na Vercel e no Render, respectivamente, mantendo a organização interna da API adotada nas entregas anteriores.
 
 * **Frontend:** HTML5, CSS3 e JavaScript nativo (Vanilla JS), com navegação SPA e consumo assíncrono da API REST por meio de `fetch`.
 * **Backend:** Node.js 22 ou superior e Express. A porta padrão é `3000`, e os endpoints utilizam o prefixo `/api/v1`.
-* **Banco de Dados:** Schema `connectnet_entrega3`, com cinco tabelas relacionais, InnoDB, `utf8mb4` e acesso pelo driver `mysql2`. A validação completa foi realizada com MySQL 8.0.46. Também foram verificados a API e o cadastro persistente de cliente no XAMPP com MariaDB 10.4.32.
+* **Banco de Dados:** MySQL/MariaDB, com cinco tabelas relacionais, InnoDB, `utf8mb4` e acesso pelo driver `mysql2`. Na validação local desta entrega foi utilizado o banco `connectnet_entrega5`, no XAMPP.
+* **Integração e publicação:** proxy de mesma origem na UI, com encaminhamento das requisições `/api/v1/*` à API. A configuração de publicação está preparada; a implantação remota ainda precisa ser concluída e validada.
 
 ---
 
@@ -28,27 +29,36 @@ O sistema utiliza uma arquitetura Cliente-Servidor, com frontend e backend organ
 
 ```text
 ConnectNet/
-├── backend/
-│   ├── server.js              # Ponto de entrada da aplicação
-│   ├── scripts/setup-db.js    # Criação do banco e dos dados de exemplo
-│   └── src/                   # Autenticação, regras, validação e persistência
-├── database/
-│   └── schema.sql             # Estrutura das cinco tabelas relacionais
-├── docs/                      # API, tarefas, relatório e evidências dos testes
-├── frontend/
-│   ├── index.html             # Painel principal do sistema
-│   ├── login.html             # Tela de autenticação
-│   ├── css/                   # Estilos da interface
-│   └── js/                    # Navegação, formulários e consumo da API
-├── tests/                     # Testes da API, banco e interface
-├── .env.example               # Modelo das variáveis de ambiente
-├── .gitignore                 # Regras para arquivos locais e dependências
-├── package-lock.json          # Versões das dependências
-├── package.json               # Dependências e comandos npm
-└── README.md                  # Documentação do projeto
+├── connectnet-api/
+│   ├── backend/
+│   │   ├── server.js            # Ponto de entrada da aplicação
+│   │   ├── scripts/setup-db.js  # Criação do banco e dados de exemplo
+│   │   └── src/                 # Autenticação, regras e persistência
+│   ├── database/schema.sql      # Cinco tabelas relacionais
+│   ├── docs/                    # Documentação da API e testes
+│   ├── frontend/                # Interface para execução local integrada
+│   ├── tests/                   # Testes da API, banco e interface
+│   ├── .env.example             # Modelo das variáveis de ambiente
+│   ├── .gitignore
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── render.yaml              # Configuração de publicação da API
+│   └── README.md
+├── connectnet-ui/
+│   ├── public/
+│   │   ├── index.html           # Painel principal
+│   │   ├── login.html           # Tela de autenticação
+│   │   ├── css/
+│   │   └── js/
+│   ├── configure-render.cjs     # Configuração do destino do proxy
+│   ├── vercel.json              # Configuração de publicação da UI
+│   ├── .gitignore
+│   ├── package.json
+│   └── README.md
+└── README.md                    # Documentação geral do projeto
 ```
 
-O arquivo `.env` é criado localmente a partir de `.env.example`. As dependências são instaladas em `node_modules/`. Esses arquivos locais devem permanecer fora do versionamento, conforme o `.gitignore`.
+O arquivo `.env` é criado localmente a partir de `.env.example`. As dependências são instaladas em `node_modules/`. Esses arquivos locais devem permanecer fora do versionamento. O `package-lock.json` deve ser versionado para reproduzir as versões das dependências. Antes do commit, confira se `.env`, `node_modules/` e logs temporários não estão incluídos.
 
 ---
 
@@ -66,148 +76,160 @@ As permissões são verificadas pela API e refletidas nos menus e nas ações di
 
 ### Pré-requisitos
 
-Antes de começar, tenha instalado:
-
-* **Node.js 22 ou superior**, conforme o requisito de `package.json`.
-* **Servidor de banco de dados:** MySQL Server (via MySQL Workbench, phpMyAdmin ou XAMPP).
+* **Node.js 22 ou superior** (validação local realizada com Node.js 24.18.0; revisão adicional com Node.js 22.16.0).
+* **Servidor MySQL ou MariaDB**, por exemplo, o módulo MySQL do XAMPP.
 * **Git**, para clonar e atualizar o repositório.
-* **VS Code**, recomendado para editar os arquivos e utilizar o terminal.
+* **VS Code**, recomendado para edição e terminal.
 
-O phpMyAdmin e o MySQL Workbench podem ser utilizados para consultar o banco. O servidor de banco de dados precisa estar em execução.
+O phpMyAdmin ou o MySQL Workbench podem ser utilizados para consultar o banco de dados. O servidor de banco precisa estar em execução para o modo persistente.
 
 ---
 
-### 1. Obter o código da Entrega 04
+### 1. Obter o código da Entrega 05
 
-Use o arquivo `ConnectNet_Entrega04_Codigo.zip` deste material, extraindo a pasta `ConnectNet/`. O repositório histórico informado na Entrega 03 é `https://github.com/lusialves/ConnectNet`, mas esta atualização da Entrega 04 não foi publicada remotamente durante a preparação do pacote.
+O repositório histórico é [ConnectNet – GitHub](https://github.com/lusialves/ConnectNet). Após a atualização da versão final nesse repositório, a clonagem poderá ser feita com:
 
-Acesse a pasta extraída no terminal antes de executar os comandos seguintes.
+```bash
+git clone https://github.com/lusialves/ConnectNet.git
+cd ConnectNet/connectnet-api
+npm ci
+```
 
+Se já possuir o código atualizado da Entrega 05, abra a pasta existente `connectnet-api/` e execute apenas `npm ci` quando precisar instalar as dependências. Se utilizar o repositório exclusivo da API no GitLab, clone-o pelo endereço de clonagem disponibilizado no projeto e execute o comando na raiz desse repositório. Os endereços definitivos do GitLab serão registrados após a publicação.
 
 ### 2. Configurar o Banco de Dados (MySQL)
 
-Execute os comandos na **raiz do projeto**, onde estão `package.json` e `.env.example`.
+Execute os comandos dentro de `connectnet-api/`, onde estão `package.json` e `.env.example`.
 
-1. Instale as dependências:
+1. Crie o arquivo `.env`, apenas se ainda não existir. No CMD do Windows:
 
-   ```bash
-   npm ci
+   ```cmd
+   if not exist .env copy .env.example .env
    ```
 
-2. Crie o arquivo `.env`, preservando uma configuração existente. No terminal PowerShell do VS Code, execute:
-
-   ```powershell
-   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-   ```
-
-3. Inicie o servidor de banco de dados. No XAMPP, clique em **Start** no módulo **MySQL** e aguarde a indicação de que está ativo. No ambiente XAMPP verificado nesta entrega, esse módulo executa **MariaDB 10.4.32**.
-
-4. Confira os dados de conexão no `.env` e ajuste usuário, senha, host ou porta conforme a sua instalação:
+2. Inicie o MySQL no XAMPP e configure o `.env` com os dados da sua instalação:
 
    ```dotenv
+   DB_MODE=demo
    DB_HOST=127.0.0.1
    DB_PORT=3306
    DB_USER=root
    DB_PASSWORD=
-   DB_NAME=connectnet_entrega3
-   SEED_PASSWORD="ConnectNet#2026"
+   DB_NAME=connectnet_entrega5
+   SEED_PASSWORD="SUA_SENHA_LOCAL_DE_TESTE"
    ```
 
-   Mantenha senhas entre aspas quando houver caracteres como `#`. Exemplo: `DB_PASSWORD="sua_senha"`.
+   Defina `COOKIE_SECURE=false` para execução local por HTTP e mantenha `UI_ORIGIN` vazio. A configuração acima é apenas um exemplo local. Preserve o `.env` já configurado e não divulgue senhas. O usuário do banco precisa ter as permissões necessárias.
 
-5. Crie a estrutura do banco e os dados de exemplo:
+3. Inicialize as tabelas e os dados fictícios em um banco exclusivo do projeto, na primeira configuração:
 
    ```bash
    npm run db:setup
    ```
 
-   O script utiliza `database/schema.sql` e cria as tabelas `plano`, `cliente`, `usuario`, `fatura` e `chamado`. Em um banco novo, insere os dados de exemplo. Se já existirem registros em `plano`, `cliente` ou `usuario`, preserva os dados e não repete a inserção dos exemplos.
+   O script cria ou confere as tabelas `plano`, `cliente`, `usuario`, `fatura` e `chamado`. Se já existirem registros em `plano`, `cliente` ou `usuario`, os exemplos não são inseridos novamente.
 
-6. Edite o `.env` e configure:
+4. Altere o modo de persistência no `.env`:
 
    ```dotenv
    DB_MODE=mysql
    ```
 
-   O valor `mysql` seleciona o adaptador de persistência, inclusive no ambiente MariaDB do XAMPP verificado. Os registros ficam no banco e permanecem após reiniciar a aplicação.
-
-O schema desta entrega é `connectnet_entrega3`. O setup não migra os dados do schema `connectnet` utilizado na versão anterior.
+O banco `connectnet_entrega5` é independente dos bancos das entregas anteriores. O setup não migra automaticamente seus registros.
 
 ### 3. Configurar e Iniciar o Backend
 
-As dependências foram instaladas na etapa anterior. Permaneça na **raiz do projeto** e inicie a aplicação:
+Na pasta `connectnet-api/`, execute:
 
 ```bash
 npm start
 ```
 
-O comando executa `backend/server.js`. Por padrão, a aplicação fica disponível em [http://127.0.0.1:3000](http://127.0.0.1:3000). Mantenha o terminal aberto enquanto utiliza o sistema.
+O comando executa `backend/server.js`. A aplicação fica disponível por padrão em [http://127.0.0.1:3000](http://127.0.0.1:3000). Mantenha o terminal aberto enquanto utiliza o sistema. Para desenvolvimento, utilize `npm run dev`.
 
-Para acompanhar alterações durante o desenvolvimento, utilize `npm run dev`.
-
-Para uma demonstração sem servidor de banco de dados, configure `DB_MODE=demo` e reinicie a aplicação. Nesse modo, os dados ficam na memória e os exemplos são restaurados quando o servidor reinicia.
+Para uma demonstração sem banco de dados, configure `DB_MODE=demo` e reinicie o servidor. Nesse modo, os dados são voláteis e os exemplos são restaurados a cada reinicialização.
 
 ### 4. Executar o Frontend
 
-Com a aplicação iniciada, abra no navegador:
-
-[http://127.0.0.1:3000/login.html](http://127.0.0.1:3000/login.html)
-
-A interface é servida pelo Express. Utilize esse endereço para que as requisições à API e os cookies de sessão funcionem na mesma origem.
+Com a aplicação iniciada, abra [http://127.0.0.1:3000/login.html](http://127.0.0.1:3000/login.html). A interface é servida pelo Express para manter a mesma origem da API e dos cookies de sessão.
 
 #### Contas de exemplo
 
-| Perfil | E-mail | Senha padrão |
-| --- | --- | --- |
-| Administrador | admin@connectnet.local | ConnectNet#2026 |
-| Suporte técnico | suporte@connectnet.local | ConnectNet#2026 |
-| Cliente | cliente@connectnet.local | ConnectNet#2026 |
+| Perfil | E-mail |
+| --- | --- |
+| Administrador | admin@connectnet.local |
+| Suporte técnico | suporte@connectnet.local |
+| Cliente | cliente@connectnet.local |
 
-No modo com banco de dados, a senha das contas de exemplo é o valor de `SEED_PASSWORD` no primeiro setup. Alterar essa variável depois não redefine as senhas já cadastradas. As contas da tabela são para testes; antes de uma utilização real, defina credenciais próprias.
+Em modo demo, utilize a senha de demonstração indicada na tela de login. No banco persistente, a senha inicial das contas de exemplo corresponde ao valor de `SEED_PASSWORD` usado no primeiro setup; alterar essa variável posteriormente não redefine as senhas existentes. Utilize somente dados fictícios para avaliação e não publique credenciais reais.
 
-As sessões expiram após 8 horas por padrão ou quando o processo Node.js reinicia. Nesse caso, faça login novamente. No modo `mysql`, os dados cadastrados permanecem no banco.
+As sessões expiram após 8 horas por padrão ou após a reinicialização do processo Node.js. Em modo `mysql`, os dados cadastrados permanecem no banco.
 
 #### Validação e testes
 
-Para verificar o funcionamento da aplicação, consulte [http://127.0.0.1:3000/api/v1/saude](http://127.0.0.1:3000/api/v1/saude). Com `DB_MODE=mysql`, a resposta deve indicar `status: "ok"` e `modo: "mysql"`.
+Para verificar a saúde da API, acesse [http://127.0.0.1:3000/api/v1/saude](http://127.0.0.1:3000/api/v1/saude).
 
-Para executar os **21 testes da API em modo demo**:
+Na pasta `connectnet-api/`, execute:
 
 ```bash
+npm audit
 npm test
+npm run test:integration
 ```
 
-Para executar os **21 testes da API com o banco do XAMPP**, utilize o PowerShell, com o banco ativo e o `.env` configurado:
-
-```powershell
-$env:CONNECTNET_TEST_MODE = "mysql"
-node --test tests/api.test.cjs
-Remove-Item Env:CONNECTNET_TEST_MODE
-```
-
-Para executar os **30 testes da API e da integridade do banco com MySQL 8.0.46**:
-
-```bash
-npm run test:mysql
-```
-
-Essa suíte inclui uma verificação específica de servidor MySQL e rejeita MariaDB. No XAMPP com MariaDB, utilize o comando de testes da API apresentado acima.
-
-Os testes com banco criam e removem schemas exclusivos com prefixo `connectnet_test_`. O usuário configurado precisa de permissão para criar e remover esses schemas; os testes não usam os registros do schema da aplicação.
-
-Para executar as **15 verificações da interface em modo demo**:
+Para as verificações automatizadas de interface, instale o navegador do Playwright e execute:
 
 ```bash
 npx playwright install chromium
 npm run test:ui
 ```
 
-Com o MySQL configurado, as mesmas verificações da interface podem ser executadas por `npm run test:ui:mysql`.
+Para testar o proxy no navegador, execute `npm run test:proxy` após instalar o Chromium. Para testar a API com MySQL/MariaDB local, use `npm run test:mysql:api`. A suíte completa `npm run test:mysql` exige MySQL 8+ (não MariaDB). Consulte [a documentação da API](connectnet-api/README.md). Os testes criam e removem bancos temporários; use uma instância de teste com privilégios adequados, nunca um banco remoto de produção.
 
-**Resultados verificados em 09/10/2026:**
+**Resultados da validação em 13/12/2026:**
 
-* **MySQL 8.0.46, em ambiente isolado:** 21 testes da API, 9 do banco e 15 da interface aprovados. Planos, clientes, faturas, chamados e acesso do cliente foram preservados após reiniciar a aplicação e o MySQL.
-* **XAMPP com MariaDB 10.4.32, no Windows:** 21 testes da API aprovados, e permanência de um cliente cadastrado confirmada após reiniciar a aplicação.
+| Verificação | Resultado |
+| --- | --- |
+| Testes automatizados da API em modo demo | 25 aprovados, 0 falhas |
+| Auditoria NPM após atualização local de duas dependências | 0 vulnerabilidades reportadas |
+| Teste de integração HTTP local entre UI e API, realizado na preparação | Aprovado |
+| Login e navegação dos três perfis | Validados no navegador |
+| Cadastro de cliente e plano, pagamento, exportação CSV e resolução de chamado | Validados no modo demo |
+| Gravação de cliente e criação da conta de acesso no XAMPP | Validadas |
+| Persistência do cliente após reinicialização da aplicação | Validada |
+| Suíte automatizada de banco e interface da Entrega 05 | Não confirmada nesta etapa |
+| Funcionamento em produção (Render/Vercel) | Pendente |
+
+A auditoria e os 25 testes foram executados no computador de validação após `npm audit fix`. A revisão adicional repetiu os 25 testes e o teste HTTP com sucesso. A ausência de vulnerabilidades reportadas corresponde à auditoria daquela data e não equivale a uma certificação de segurança ou validação da implantação remota. Consulte [o registro de validação](connectnet-api/docs/entrega05/VALIDACAO.md).
+
+---
+
+## Publicação e Entrega Final
+
+O código é organizado em dois projetos: `connectnet-api/` (Render) e `connectnet-ui/` (Vercel). O enunciado da Entrega 05 exige os links dos projetos no GitLab, mesmo que o histórico de desenvolvimento também seja mantido no GitHub.
+
+### Ordem de implantação
+
+1. Versionar os códigos-fonte e a documentação, sem arquivos de configuração privados ou dependências instaladas. Disponibilizar os projetos no GitLab e garantir acesso ao professor.
+2. Provisionar um banco MySQL remoto compatível, com credenciais próprias e acesso de rede pelo Render. O banco do XAMPP não fica acessível automaticamente ao ambiente remoto.
+3. Publicar a API no Render. Configurar o build, a inicialização, a conexão com o banco e o endpoint de saúde conforme o [README da API](connectnet-api/README.md).
+4. Configurar o endereço HTTPS real da API e publicar a interface na Vercel, conforme o [README da UI](connectnet-ui/README.md).
+5. Ajustar `UI_ORIGIN` no Render com o domínio HTTPS da Vercel e validar a autenticação, os módulos, as permissões e a persistência pela internet.
+6. Conferir o Trello, registrar evidências e elaborar o PDF com os links exigidos pela atividade.
+
+### Links e situação da entrega
+
+| Recurso | Endereço ou situação |
+| --- | --- |
+| Repositório histórico | [GitHub – ConnectNet](https://github.com/lusialves/ConnectNet) |
+| Gerenciamento do projeto | [Trello – ConnectNet](https://trello.com/b/iS5eRal6/connetnet) — atualização informada pela equipe; conferência final dos cartões pendente |
+| Repositório API no GitLab | Pendente de publicação |
+| Repositório UI no GitLab | Pendente de publicação |
+| API no Render | Pendente de publicação e validação |
+| UI na Vercel | Pendente de publicação e validação |
+| PDF da Entrega 05 | Pendente dos links definitivos |
+
+Prazo da atividade: **10/01/2027, às 23h59**. O PDF deve conter o quadro do Trello finalizado, os links dos projetos no GitLab e o endereço da interface na Vercel funcionando de forma integrada à API. O endereço do Render pode ser incluído como informação complementar. Não inclua senhas, tokens ou dados pessoais nos repositórios ou no PDF; encaminhe as credenciais de avaliação por canal privado, quando necessário.
 
 ---
 
@@ -219,21 +241,6 @@ O objetivo central da aplicação é substituir processos manuais e planilhas de
 
 **Discentes / Desenvolvedoras:**
 
-* Adrielly Ferraz de Oliveira Brito
+* Adrielly Ferraz de Oliveira
 * Caroline Borges Albuquerque
 * Lusia Alves da Silva Sousa Neta
-
----
-
-## Entrega 04 - Integração API/UI e evidências
-
-A Entrega 04 preserva as oito tarefas de API (API01 a API08) e oito de UI (UI01 a UI08) implementadas e documentadas anteriormente. Acrescenta melhoria funcional integrada ao módulo financeiro:
-
-- `GET /api/v1/faturas/exportar`: retorna planilha CSV UTF-8 com cabeçalho, separador ponto e vírgula, filtro textual `q` e filtro `status`; valida sessão e perfil, restringe dados do cliente às próprias faturas e neutraliza possíveis fórmulas no CSV.
-- Na aba **Faturas**, o botão **Exportar CSV** baixa os registros conforme os filtros selecionados.
-- Foram acrescidos quatro testes HTTP à suíte da API: exportação e filtros, isolamento por perfil, sanitização de conteúdo e rejeição de filtro inválido.
-- Atualizados versão, documentação OpenAPI, matriz de rastreabilidade e material para acompanhamento no Trello.
-
-O arquivo `docs/ENTREGA04.md` detalha os requisitos, as tarefas e as evidências. O arquivo `docs/trello-entrega04.csv` serve para organizar/atualizar os cartões no Trello, mas **não constitui prova de sua publicação remota**. Registre no quadro as recomendações específicas discutidas com o professor, se houver, porque o enunciado disponibilizado não as discrimina.
-
-**Para verificar:** execute `npm ci`, `npm test`, `npm run test:ui` (com Chromium Playwright instalado) e, opcionalmente, `npm run test:mysql` em um MySQL compatível. O banco MariaDB deve ser validado localmente com suas próprias credenciais. Não execute dados de exemplo em uma instalação de produção.
