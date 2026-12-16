@@ -1,4 +1,4 @@
-# ConnectNet - Sistema de Gerenciamento de Provedor de Internet | Entrega 05
+# ConnectNet - Sistema de Gerenciamento de Provedor de Internet | Projeto Final
 
 O **ConnectNet** é uma plataforma web de gerenciamento desenvolvida para atender às demandas operacionais de Provedores de Serviços de Internet (ISPs) de pequeno e médio porte. O projeto visa substituir processos manuais e planilhas descentralizadas por um sistema integrado para administrar clientes, planos, faturas e chamados de suporte.
 ---
