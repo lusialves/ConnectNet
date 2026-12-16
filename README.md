@@ -21,7 +21,7 @@ O sistema utiliza uma arquitetura Cliente-Servidor, com frontend e backend organ
 * **Frontend:** HTML5, CSS3 e JavaScript nativo (Vanilla JS), com navegação SPA e consumo assíncrono da API REST por meio de `fetch`.
 * **Backend:** Node.js 22 ou superior e Express. A porta padrão é `3000`, e os endpoints utilizam o prefixo `/api/v1`.
 * **Banco de Dados:** MySQL/MariaDB, com cinco tabelas relacionais, InnoDB, `utf8mb4` e acesso pelo driver `mysql2`. Na validação local desta entrega foi utilizado o banco `connectnet_entrega5`, no XAMPP.
-* **Integração e publicação:** proxy de mesma origem na UI, com encaminhamento das requisições `/api/v1/*` à API. A configuração de publicação está preparada; a implantação remota ainda precisa ser concluída e validada.
+* **Integração e publicação:** proxy de mesma origem na UI, com encaminhamento das requisições `/api/v1/*` à API. A UI está publicada na Vercel, a API no Render e a persistência utiliza TiDB Cloud (compatível com MySQL), com TLS. A equipe confirmou o acesso e a permanência dos registros após reinicialização da API.
 
 ---
 
@@ -87,7 +87,7 @@ O phpMyAdmin ou o MySQL Workbench podem ser utilizados para consultar o banco de
 
 ### 1. Obter o código da Entrega 05
 
-O repositório histórico é [ConnectNet – GitHub](https://github.com/lusialves/ConnectNet). Após a atualização da versão final nesse repositório, a clonagem poderá ser feita com:
+O repositório histórico é [ConnectNet – GitHub](https://github.com/lusialves/ConnectNet). A versão da Entrega 05 está na branch `main`. A clonagem pode ser feita com:
 
 ```bash
 git clone https://github.com/lusialves/ConnectNet.git
@@ -95,7 +95,7 @@ cd ConnectNet/connectnet-api
 npm ci
 ```
 
-Se já possuir o código atualizado da Entrega 05, abra a pasta existente `connectnet-api/` e execute apenas `npm ci` quando precisar instalar as dependências. Se utilizar o repositório exclusivo da API no GitLab, clone-o pelo endereço de clonagem disponibilizado no projeto e execute o comando na raiz desse repositório. Os endereços definitivos do GitLab serão registrados após a publicação.
+Se já possuir o código atualizado da Entrega 05, abra a pasta existente `connectnet-api/` e execute apenas `npm ci` quando precisar instalar as dependências. Se utilizar o repositório exclusivo da API no GitLab, clone-o pelo endereço de clonagem disponibilizado no projeto e execute o comando na raiz desse repositório. O repositório exclusivo da API está em [GitLab](https://gitlab.com/lusia-group/connectnet-api).
 
 ### 2. Configurar o Banco de Dados (MySQL)
 
@@ -175,6 +175,7 @@ Na pasta `connectnet-api/`, execute:
 npm audit
 npm test
 npm run test:integration
+node --test tests/demo-dates.test.cjs
 ```
 
 Para as verificações automatizadas de interface, instale o navegador do Playwright e execute:
@@ -186,21 +187,24 @@ npm run test:ui
 
 Para testar o proxy no navegador, execute `npm run test:proxy` após instalar o Chromium. Para testar a API com MySQL/MariaDB local, use `npm run test:mysql:api`. A suíte completa `npm run test:mysql` exige MySQL 8+ (não MariaDB). Consulte [a documentação da API](connectnet-api/README.md). Os testes criam e removem bancos temporários; use uma instância de teste com privilégios adequados, nunca um banco remoto de produção.
 
-**Resultados da validação em 13/12/2026:**
+**Resultados da validação local (13–15/12/2026) e online (15/12/2026):**
 
 | Verificação | Resultado |
 | --- | --- |
 | Testes automatizados da API em modo demo | 25 aprovados, 0 falhas |
 | Auditoria NPM após atualização local de duas dependências | 0 vulnerabilidades reportadas |
-| Teste de integração HTTP local entre UI e API, realizado na preparação | Aprovado |
+| Teste de integração HTTP local entre UI e API | 1 aprovado, 0 falhas |
+| Testes de datas de demonstração | 8 aprovados, 0 falhas |
+| Total de testes automatizados locais | 34 aprovados, 0 falhas |
 | Login e navegação dos três perfis | Validados no navegador |
 | Cadastro de cliente e plano, pagamento, exportação CSV e resolução de chamado | Validados no modo demo |
 | Gravação de cliente e criação da conta de acesso no XAMPP | Validadas |
 | Persistência do cliente após reinicialização da aplicação | Validada |
 | Suíte automatizada de banco e interface da Entrega 05 | Não confirmada nesta etapa |
-| Funcionamento em produção (Render/Vercel) | Pendente |
+| Funcionamento online (Render/Vercel/TiDB) | Login dos três perfis, operações administrativas e persistência após reinicialização confirmados pela equipe |
+| Responsividade online | Login e painel administrativo verificados visualmente em tela reduzida |
 
-A auditoria e os 25 testes foram executados no computador de validação após `npm audit fix`. A revisão adicional repetiu os 25 testes e o teste HTTP com sucesso. A ausência de vulnerabilidades reportadas corresponde à auditoria daquela data e não equivale a uma certificação de segurança ou validação da implantação remota. Consulte [o registro de validação](connectnet-api/docs/entrega05/VALIDACAO.md).
+A auditoria e os 25 testes foram executados no computador de validação após `npm audit fix`. A revisão adicional repetiu os 25 testes e o teste HTTP com sucesso. A ausência de vulnerabilidades reportadas corresponde à auditoria daquela data e não equivale a uma certificação de segurança. A validação online foi manual; as suítes automatizadas adicionais de banco e navegador não foram confirmadas. Consulte [o registro de validação](connectnet-api/docs/entrega05/VALIDACAO.md).
 
 ---
 
@@ -223,11 +227,11 @@ O código é organizado em dois projetos: `connectnet-api/` (Render) e `connectn
 | --- | --- |
 | Repositório histórico | [GitHub – ConnectNet](https://github.com/lusialves/ConnectNet) |
 | Gerenciamento do projeto | [Trello – ConnectNet](https://trello.com/b/iS5eRal6/connetnet) — atualização informada pela equipe; conferência final dos cartões pendente |
-| Repositório API no GitLab | Pendente de publicação |
-| Repositório UI no GitLab | Pendente de publicação |
-| API no Render | Pendente de publicação e validação |
-| UI na Vercel | Pendente de publicação e validação |
-| PDF da Entrega 05 | Pendente dos links definitivos |
+| Repositório API no GitLab | [connectnet-api](https://gitlab.com/lusia-group/connectnet-api) |
+| Repositório UI no GitLab | [connectnet-ui](https://gitlab.com/lusia-group/connectnet-ui) |
+| API no Render | [API REST](https://connectnet-api-t6so.onrender.com) |
+| UI na Vercel | [Sistema ConnectNet](https://connectnet-connectnet-ui.vercel.app/) |
+| PDF da Entrega 05 | A consolidar para submissão acadêmica |
 
 Prazo da atividade: **10/01/2027, às 23h59**. O PDF deve conter o quadro do Trello finalizado, os links dos projetos no GitLab e o endereço da interface na Vercel funcionando de forma integrada à API. O endereço do Render pode ser incluído como informação complementar. Não inclua senhas, tokens ou dados pessoais nos repositórios ou no PDF; encaminhe as credenciais de avaliação por canal privado, quando necessário.
 

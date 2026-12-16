@@ -51,14 +51,14 @@ Não abra apenas os arquivos HTML diretamente no navegador nem utilize um servid
 A API precisa estar publicada no Render antes de configurar a interface. Com Node.js 22 ou superior, abra o terminal na raiz deste projeto (`connectnet-ui/` no repositório geral) e execute:
 
 ```bash
-npm run configure -- https://SEU-SERVICO.onrender.com
+npm run configure -- https://connectnet-api-t6so.onrender.com
 ```
 
-Substitua a URL de exemplo pelo domínio HTTPS real do Render, sem caminho adicional. O comando atualiza o destino do proxy no `vercel.json`. Versione essa alteração e não publique com o domínio fictício original.
+O comando acima usa o domínio HTTPS publicado do Render, sem caminho adicional. Caso o serviço mude de endereço, atualize-o. O comando atualiza o destino do proxy no `vercel.json`. Versione essa alteração e não publique com o domínio fictício original.
 
 ### 2. Configurar a implantação
 
-Importe o repositório da UI no painel da Vercel. Se utilizar um repositório geral com os dois projetos, selecione a pasta `connectnet-ui` como Root Directory. Se utilizar o repositório exclusivo da UI, deixe esse campo vazio.
+A implantação foi realizada a partir do GitHub `lusialves/ConnectNet`, branch `main`, com Root Directory `connectnet-ui`. Para reproduzir, importe o repositório no painel da Vercel. Se utilizar um repositório geral com os dois projetos, selecione a pasta `connectnet-ui` como Root Directory. Se utilizar o repositório exclusivo da UI, deixe esse campo vazio.
 
 | Campo | Valor |
 | --- | --- |
@@ -74,7 +74,7 @@ Após obter o domínio HTTPS real da Vercel, configure `UI_ORIGIN` no Render com
 
 ## Validação
 
-Em 13/12/2026, as telas, as operações principais e os três perfis foram verificados no navegador em modo demo integrado à API local. A persistência MySQL também foi confirmada no ambiente local. O teste HTTP entre servidores locais passou; a suíte automatizada de navegador e a implantação na Vercel ainda não foram confirmadas.
+Em 13/12/2026, as telas, as operações principais e os três perfis foram verificados no navegador em modo demo integrado à API local. A persistência MySQL também foi confirmada no ambiente local. Em 15/12/2026, a equipe validou manualmente o acesso online dos três perfis, operações administrativas, exportação CSV, responsividade de login e painel e persistência após reinicialização do Render, com TiDB Cloud. O teste HTTP entre servidores locais passou; a suíte automatizada de navegador não foi confirmada.
 
 Para testar o proxy no navegador local, execute na pasta `connectnet-api/`, após instalar as dependências:
 
@@ -87,6 +87,8 @@ npm run test:proxy
 
 - Repositório histórico: [ConnectNet – GitHub](https://github.com/lusialves/ConnectNet).
 - Planejamento: [Trello – ConnectNet](https://trello.com/b/iS5eRal6/connetnet).
-- Repositório UI no GitLab e endereço da Vercel: pendentes de publicação e validação.
+- Repositório UI: [GitLab](https://gitlab.com/lusia-group/connectnet-ui).
+- Interface publicada: [Vercel](https://connectnet-connectnet-ui.vercel.app/).
+- API: [Render](https://connectnet-api-t6so.onrender.com).
 
 A UI é parte do projeto acadêmico ConnectNet, desenvolvido para o curso de Tecnologia em Sistemas para Internet da UESPI (EAD – UAPPI), Polo Jerumenha.

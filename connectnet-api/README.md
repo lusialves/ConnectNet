@@ -103,11 +103,13 @@ Na raiz deste projeto, com as dependências de desenvolvimento instaladas (`npm 
 npm audit
 npm test
 npm run test:integration
+node --test tests/demo-dates.test.cjs
 ```
 
 | Comando | Finalidade |
 | --- | --- |
 | `npm test` | 25 testes da API em modo demo por padrão |
+| `node --test tests/demo-dates.test.cjs` | 8 testes de datas de demonstração |
 | `npm run test:integration` | Teste HTTP local entre dois servidores, com proxy, sessão e API |
 | `npm run test:mysql:api` | Testes da API com MySQL/MariaDB compatível |
 | `npm run test:mysql` | Suíte da API e testes adicionais de integridade; exige MySQL 8+ (não MariaDB) |
@@ -123,15 +125,17 @@ npx playwright install chromium
 
 Os testes com banco criam e removem schemas temporários `connectnet_test_*`. Utilize uma instância isolada de teste com privilégios CREATE/DROP DATABASE e `DB_EXISTING=false`. Nunca execute essas suítes contra produção. As suítes adicionais não são pré-requisitos para iniciar a aplicação.
 
-Em 13/12/2026, os 25 testes da API em modo demo passaram após a atualização das dependências, e a auditoria NPM reportou zero vulnerabilidades. A revisão adicional repetiu os testes da API e o teste HTTP com sucesso. A persistência após reiniciar o servidor foi confirmada no XAMPP. As suítes automatizadas adicionais de banco e navegador e a implantação remota ainda não foram confirmadas. Consulte [VALIDACAO.md](docs/entrega05/VALIDACAO.md).
+Em 13/12/2026, os 25 testes da API em modo demo passaram após a atualização das dependências, e a auditoria NPM reportou zero vulnerabilidades. A revisão adicional repetiu os testes da API e o teste HTTP com sucesso. A persistência após reiniciar o servidor foi confirmada no XAMPP. Em 15/12/2026, a equipe confirmou 34 testes locais aprovados (25 API demo, 8 datas e 1 integração HTTP), zero falhas e zero vulnerabilidades reportadas pelo npm audit. A implantação remota no Render, Vercel e TiDB foi validada manualmente, incluindo persistência após reinicialização. As suítes automatizadas adicionais de banco e navegador não foram confirmadas. Consulte [VALIDACAO.md](docs/entrega05/VALIDACAO.md).
 
 ## Publicação no Render
+
+Serviço publicado em [Render](https://connectnet-api-t6so.onrender.com). O banco remoto `connectnet` está hospedado no TiDB Cloud, com endpoint público protegido por TLS e regras de rede. O script `npm run db:setup` foi executado com parâmetros remotos temporários no terminal; não é necessário repeti-lo sobre a base existente. A equipe confirmou login e persistência.
 
 Provisione um banco MySQL externo compatível, com usuário próprio e acesso de rede permitido a partir do Render. O arquivo `render.yaml` não provisiona o banco.
 
 ### Configuração do serviço
 
-Crie um Web Service conectado ao repositório Git. Se utilizar o repositório geral, selecione `connectnet-api` como Root Directory. Se utilizar o repositório exclusivo da API, deixe esse campo vazio. A configuração abaixo corresponde ao serviço criado manualmente pelo painel; `render.yaml` é uma referência de implantação, não um serviço já publicado.
+Crie um Web Service conectado ao repositório Git. Se utilizar o repositório geral, selecione `connectnet-api` como Root Directory. Se utilizar o repositório exclusivo da API, deixe esse campo vazio. A configuração abaixo corresponde ao serviço criado manualmente pelo painel; `render.yaml` é uma referência; o serviço foi implantado manualmente a partir do GitLab, com a branch `main`.
 
 | Campo | Valor |
 | --- | --- |
@@ -149,13 +153,13 @@ Configure diretamente no painel do Render, nunca no Git:
 | `NODE_VERSION` | `22.16.0`, conforme `render.yaml` |
 | `HOST` | `0.0.0.0` |
 | `DB_MODE` | `mysql` |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Dados do banco remoto provisionado |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Dados privados do TiDB Cloud; porta `4000`, banco `connectnet` |
 | `DB_EXISTING` | `true`, para um banco previamente provisionado |
 | `DB_SSL` | `true` quando o provedor exigir TLS; use `DB_SSL_CA` se necessário, sem desativar a verificação do certificado |
-| `DB_INIT` | `true` na primeira inicialização de um banco exclusivo e vazio; depois altere para `false` ou remova |
+| `DB_INIT` | `false` para a base já inicializada; `true` apenas na primeira inicialização de banco exclusivo e vazio |
 | `SEED_PASSWORD` | Senha exclusiva com no mínimo 12 caracteres, diferente da senha demo, para inicializar contas fictícias |
 | `COOKIE_SECURE` | `true` |
-| `UI_ORIGIN` | Origem HTTPS real da Vercel, sem barra final; pode ficar vazia na verificação inicial de saúde da API |
+| `UI_ORIGIN` | `https://connectnet-connectnet-ui.vercel.app` (sem barra final) |
 
 O Render define `PORT` automaticamente. Após a primeira inicialização, confira o endpoint `/api/v1/saude` no endereço HTTPS atribuído ao serviço. Configure o proxy da UI com essa URL. Depois de publicar a UI, atualize `UI_ORIGIN`, reaplique a configuração do serviço e teste o login pelo domínio da Vercel.
 
@@ -165,6 +169,8 @@ Use apenas dados fictícios e encaminhe as credenciais de avaliação por canal 
 
 - Repositório histórico: [ConnectNet – GitHub](https://github.com/lusialves/ConnectNet).
 - Planejamento: [Trello – ConnectNet](https://trello.com/b/iS5eRal6/connetnet).
-- Repositório API no GitLab e URL do Render: pendentes de publicação e validação.
+- Repositório API: [GitLab](https://gitlab.com/lusia-group/connectnet-api).
+- API: [Render](https://connectnet-api-t6so.onrender.com).
+- Interface: [Vercel](https://connectnet-connectnet-ui.vercel.app/).
 
 A API é parte do projeto acadêmico ConnectNet, desenvolvido para o curso de Tecnologia em Sistemas para Internet da UESPI (EAD – UAPPI), Polo Jerumenha.
