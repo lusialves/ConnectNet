@@ -247,7 +247,7 @@ O código é organizado em dois projetos: `connectnet-api/` (Render) e `connectn
 | Repositório UI no GitLab | [connectnet-ui](https://gitlab.com/lusia-group/connectnet-ui) |
 | API no Render | [API REST](https://connectnet-api-t6so.onrender.com) — Live; [endpoint de saúde](https://connectnet-api-t6so.onrender.com/api/v1/saude) |
 | UI na Vercel | [Sistema ConnectNet](https://connectnet-connectnet-ui.vercel.app/) — Ready / Production |
-| PDF da Entrega 05 | Elaborado em 16/12/2026 (`ConnectNet_Entrega05_Final.pdf`); submissão acadêmica ainda não confirmada |
+| Relatório do Projeto Final | Elaborado em 16/12/2026|
 
 ### Registro de encerramento — 16/12/2026
 
