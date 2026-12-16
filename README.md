@@ -187,15 +187,15 @@ npm run test:ui
 
 Para testar o proxy no navegador, execute `npm run test:proxy` após instalar o Chromium. Para testar a API com MySQL/MariaDB local, use `npm run test:mysql:api`. A suíte completa `npm run test:mysql` exige MySQL 8+ (não MariaDB). Consulte [a documentação da API](connectnet-api/README.md). Os testes criam e removem bancos temporários; use uma instância de teste com privilégios adequados, nunca um banco remoto de produção.
 
-**Resultados da validação local (13–15/12/2026) e online (15/12/2026):**
+**Resultados da validação local (13–16/12/2026) e online (15–16/12/2026):**
 
 | Verificação | Resultado |
 | --- | --- |
 | Testes automatizados da API em modo demo | 25 aprovados, 0 falhas |
-| Auditoria NPM após atualização local de duas dependências | 0 vulnerabilidades reportadas |
+| Auditoria NPM após atualização local de duas dependências | 0 vulnerabilidades reportadas, inclusive na reexecução em 16/12/2026 |
 | Teste de integração HTTP local entre UI e API | 1 aprovado, 0 falhas |
 | Testes de datas de demonstração | 8 aprovados, 0 falhas |
-| Total de testes automatizados locais | 34 aprovados, 0 falhas |
+| Total de testes automatizados locais | 34 aprovados, 0 falhas na reexecução final de 16/12/2026 |
 | Login e navegação dos três perfis | Validados no navegador |
 | Cadastro de cliente e plano, pagamento, exportação CSV e resolução de chamado | Validados no modo demo |
 | Gravação de cliente e criação da conta de acesso no XAMPP | Validadas |
@@ -203,8 +203,24 @@ Para testar o proxy no navegador, execute `npm run test:proxy` após instalar o 
 | Suíte automatizada de banco e interface da Entrega 05 | Não confirmada nesta etapa |
 | Funcionamento online (Render/Vercel/TiDB) | Login dos três perfis, operações administrativas e persistência após reinicialização confirmados pela equipe |
 | Responsividade online | Login e painel administrativo verificados visualmente em tela reduzida |
+| Deploy final da API e da UI (16/12/2026) | Render: Live; Vercel: Ready / Production; login e funcionamento confirmados |
+| Validação após reforço de segurança do banco remoto | Funcionamento online confirmado pela equipe após restrição de IPs e troca da conta administrativa por conta exclusiva da API |
 
-A auditoria e os 25 testes foram executados no computador de validação após `npm audit fix`. A revisão adicional repetiu os 25 testes e o teste HTTP com sucesso. A ausência de vulnerabilidades reportadas corresponde à auditoria daquela data e não equivale a uma certificação de segurança. A validação online foi manual; as suítes automatizadas adicionais de banco e navegador não foram confirmadas. Consulte [o registro de validação](connectnet-api/docs/entrega05/VALIDACAO.md).
+A auditoria e os 25 testes foram executados no computador de validação após `npm audit fix`. Em 16/12/2026, foram reexecutados `npm audit`, `npm test`, `node --test tests/demo-dates.test.cjs` e `npm run test:integration`, com 34 testes aprovados, nenhuma falha e zero vulnerabilidades reportadas pelo NPM. A ausência de vulnerabilidades reportadas corresponde à auditoria daquela data e não equivale a uma certificação de segurança. A validação online foi manual; as suítes automatizadas adicionais de banco e navegador não foram confirmadas. Consulte [o registro de validação](connectnet-api/docs/entrega05/VALIDACAO.md).
+
+---
+
+## Segurança do Ambiente Remoto
+
+Em 16/12/2026, foram implementadas medidas adicionais de proteção no ambiente publicado:
+
+* Substituição da conta administrativa `root` utilizada pela API por uma conta exclusiva de aplicação, com permissões `SELECT`, `INSERT`, `UPDATE` e `DELETE` limitadas ao banco `connectnet`. A conta administrativa foi preservada para manutenção.
+* Restrição das conexões públicas ao banco por lista de IPs autorizados, contemplando as faixas de saída do Render e o acesso local autorizado. A regra de liberação irrestrita foi removida.
+* Manutenção da conexão TLS entre API e banco de dados, com credenciais armazenadas nas variáveis de ambiente privadas do Render.
+* Preservação do banco existente (`DB_MODE=mysql`, `DB_EXISTING=true`, `DB_INIT=false`, `DB_SSL=true`), sem repetir a inicialização nem modificar as senhas dos perfis do sistema.
+* Validação manual do funcionamento do sistema após as alterações de rede e a substituição das credenciais, conforme confirmação da equipe.
+
+A conta de aplicação não deve ser utilizada para criar ou alterar estruturas do banco. Operações administrativas e testes que exigem criação e remoção de bancos devem utilizar ambientes separados e credenciais apropriadas. Não divulgue senhas, tokens, dados pessoais ou credenciais de infraestrutura. Essas medidas reduzem a exposição do ambiente, mas não equivalem a uma auditoria integral de segurança.
 
 ---
 
@@ -226,14 +242,26 @@ O código é organizado em dois projetos: `connectnet-api/` (Render) e `connectn
 | Recurso | Endereço ou situação |
 | --- | --- |
 | Repositório histórico | [GitHub – ConnectNet](https://github.com/lusialves/ConnectNet) |
-| Gerenciamento do projeto | [Trello – ConnectNet](https://trello.com/b/iS5eRal6/connetnet) — atualização informada pela equipe; conferência final dos cartões pendente |
+| Gerenciamento do projeto | [Trello – ConnectNet](https://trello.com/b/iS5eRal6/connetnet) — quadro atualizado: 24 cartões concluídos, nenhum a fazer ou em andamento |
 | Repositório API no GitLab | [connectnet-api](https://gitlab.com/lusia-group/connectnet-api) |
 | Repositório UI no GitLab | [connectnet-ui](https://gitlab.com/lusia-group/connectnet-ui) |
-| API no Render | [API REST](https://connectnet-api-t6so.onrender.com) |
-| UI na Vercel | [Sistema ConnectNet](https://connectnet-connectnet-ui.vercel.app/) |
-| PDF da Entrega 05 | A consolidar para submissão acadêmica |
+| API no Render | [API REST](https://connectnet-api-t6so.onrender.com) — Live; [endpoint de saúde](https://connectnet-api-t6so.onrender.com/api/v1/saude) |
+| UI na Vercel | [Sistema ConnectNet](https://connectnet-connectnet-ui.vercel.app/) — Ready / Production |
+| PDF da Entrega 05 | Elaborado em 16/12/2026 (`ConnectNet_Entrega05_Final.pdf`); submissão acadêmica ainda não confirmada |
 
-Prazo da atividade: **10/01/2027, às 23h59**. O PDF deve conter o quadro do Trello finalizado, os links dos projetos no GitLab e o endereço da interface na Vercel funcionando de forma integrada à API. O endereço do Render pode ser incluído como informação complementar. Não inclua senhas, tokens ou dados pessoais nos repositórios ou no PDF; encaminhe as credenciais de avaliação por canal privado, quando necessário.
+### Registro de encerramento — 16/12/2026
+
+A publicação final de código, documentação e evidências foi realizada nos três repositórios, com os seguintes commits de referência da versão validada online (anteriores a esta atualização de documentação):
+
+| Repositório | Branch | Commit de referência |
+| --- | --- | --- |
+| GitHub — projeto completo | `main` | `99a16d2` |
+| GitLab — API | `main` | `e2c5274` |
+| GitLab — UI | `main` | `76a7011` |
+
+Os novos deploys foram confirmados nos painéis do Render e da Vercel. O acesso aos links do GitLab e do Trello em janela anônima foi confirmado pela equipe.
+
+As [evidências online](connectnet-api/docs/entrega05/evidencias-online/) incluem 14 capturas de tela (perfis, operações administrativas e responsividade) e um CSV com a contagem de registros do TiDB. O [registro de validação](connectnet-api/docs/entrega05/VALIDACAO.md) reúne a documentação técnica e os resultados anteriores ao encerramento.
 
 ---
 
